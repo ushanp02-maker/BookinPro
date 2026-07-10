@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.21.5.final using JasperReports Library version 6.21.5-74d586df47b25dbd05bd0957999819196e59934a  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="RevenueReport1" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="689ee9f0-40a3-4834-a089-10bcd45b370d">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="BookingProDB"/>
+	<style name="BaseText" forecolor="#31393D" fontName="SansSerif" fontSize="9"/>
+	<style name="TableRow" style="BaseText" mode="Opaque" backcolor="#FFFFFF">
+		<conditionalStyle>
+			<conditionExpression><![CDATA[$V{REPORT_COUNT}.intValue() % 2 == 0]]></conditionExpression>
+			<style mode="Opaque" backcolor="#F3ECDD"/>
+		</conditionalStyle>
+	</style>
+	<style name="PaymentStatus" style="BaseText" mode="Opaque" forecolor="#703B3B" backcolor="#E1D0B3" isBold="true">
+		<conditionalStyle>
+			<conditionExpression><![CDATA["PAID".equals($F{payment_status})]]></conditionExpression>
+			<style mode="Opaque" forecolor="#31393D" backcolor="#DCE7EB"/>
+		</conditionalStyle>
+		<conditionalStyle>
+			<conditionExpression><![CDATA["PENDING".equals($F{payment_status})]]></conditionExpression>
+			<style mode="Opaque" forecolor="#703B3B" backcolor="#E1D0B3"/>
+		</conditionalStyle>
+		<conditionalStyle>
+			<conditionExpression><![CDATA["REFUNDED".equals($F{payment_status})]]></conditionExpression>
+			<style mode="Opaque" forecolor="#703B3B" backcolor="#E8DADA"/>
+		</conditionalStyle>
+	</style>
+	<queryString language="SQL">
+		<![CDATA[SELECT
+                p.payment_id,
+                p.booking_id,
+                c.full_name AS customer_name,
+                r.room_number,
+                p.amount,
+                p.payment_date,
+                p.payment_method,
+                p.payment_status,
+                p.reference_number,
+
+                CASE
+                    WHEN p.payment_status = 'PAID'
+                    THEN p.amount
+                    ELSE 0
+                END AS paid_amount,
+
+                CASE
+                    WHEN p.payment_status = 'PENDING'
+                    THEN p.amount
+                    ELSE 0
+                END AS pending_amount,
+
+                CASE
+                    WHEN p.payment_status = 'REFUNDED'
+                    THEN p.amount
+                    ELSE 0
+                END AS refunded_amount
+
+            FROM payments p
+
+            INNER JOIN bookings b
+                ON p.booking_id = b.booking_id
+
+            INNER JOIN customers c
+                ON b.customer_id = c.customer_id
+
+            INNER JOIN rooms r
+                ON b.room_id = r.room_id
+
+            ORDER BY
+                p.payment_date DESC,
+                p.payment_id DESC]]>
+	</queryString>
+	<field name="payment_id" class="java.lang.Integer"/>
+	<field name="booking_id" class="java.lang.Integer"/>
+	<field name="customer_name" class="java.lang.String"/>
+	<field name="room_number" class="java.lang.String"/>
+	<field name="amount" class="java.math.BigDecimal"/>
+	<field name="payment_date" class="java.sql.Date"/>
+	<field name="payment_method" class="java.lang.String"/>
+	<field name="payment_status" class="java.lang.String"/>
+	<field name="reference_number" class="java.lang.String"/>
+	<field name="paid_amount" class="java.math.BigDecimal"/>
+	<field name="pending_amount" class="java.math.BigDecimal"/>
+	<field name="refunded_amount" class="java.math.BigDecimal"/>
+	<variable name="TotalPaidRevenue" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{paid_amount}]]></variableExpression>
+		<initialValueExpression><![CDATA[java.math.BigDecimal.ZERO]]></initialValueExpression>
+	</variable>
+	<variable name="TotalPendingAmount" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{pending_amount}]]></variableExpression>
+		<initialValueExpression><![CDATA[java.math.BigDecimal.ZERO]]></initialValueExpression>
+	</variable>
+	<variable name="TotalRefundedAmount" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{refunded_amount}]]></variableExpression>
+		<initialValueExpression><![CDATA[java.math.BigDecimal.ZERO]]></initialValueExpression>
+	</variable>
+	<title>
+		<band height="92">
+			<rectangle radius="12">
+				<reportElement mode="Opaque" x="0" y="0" width="802" height="80" backcolor="#9BB4C0" uuid="15723d60-b325-4e0a-ae6d-eb96d1cd2370"/>
+				<graphicElement>
+					<pen lineWidth="0.0"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement x="24" y="14" width="330" height="32" forecolor="#FFFFFF" uuid="eba653d9-856a-4516-8ffd-ec3375669665"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="24" isBold="true"/>
+				</textElement>
+				<text><![CDATA[BookingPro]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="24" y="48" width="330" height="20" forecolor="#FFFFFF" uuid="111757d7-dae8-45ee-8d62-da6f728719e9"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="11"/>
+				</textElement>
+				<text><![CDATA[Hospitality Management System]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="470" y="14" width="305" height="32" forecolor="#FFFFFF" uuid="4fa2e795-2ee6-4b89-9554-cc2b08a446ea"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="21" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Revenue Report]]></text>
+			</staticText>
+			<textField pattern="dd MMMM yyyy">
+				<reportElement x="510" y="49" width="265" height="19" forecolor="#FFFFFF" uuid="a667e3fa-26e4-4153-a122-b964fa7a9f8d"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<pageHeader>
+		<band height="34">
+			<staticText>
+				<reportElement x="0" y="4" width="450" height="20" forecolor="#703B3B" uuid="a6ccf934-e80d-4dd7-b7c6-f1709b8d46fd"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Payment transactions and financial summary]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="600" y="4" width="202" height="20" forecolor="#666666" uuid="cd274c3f-7eb8-43cc-9751-5a04ffec3c7d"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Generated: " + new java.text.SimpleDateFormat("dd MMM yyyy HH:mm").format(new java.util.Date())]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band height="39">
+			<rectangle radius="7">
+				<reportElement mode="Opaque" x="0" y="0" width="802" height="34" backcolor="#A18D6D" uuid="2efd13a0-a85c-486b-86d4-979602df940c"/>
+				<graphicElement>
+					<pen lineWidth="0.0"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement x="0" y="0" width="55" height="34" forecolor="#FFFFFF" uuid="da7e3071-4e59-4091-acdc-417857f55498"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[PAY ID]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="55" y="0" width="65" height="34" forecolor="#FFFFFF" uuid="b00e2eba-72e1-4189-9170-d6f0628193f1"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[BOOKING]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="120" y="0" width="145" height="34" forecolor="#FFFFFF" uuid="e98fdf81-0bd5-4d78-921b-82903e1ac889"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8" isBold="true"/>
+					<paragraph leftIndent="7"/>
+				</textElement>
+				<text><![CDATA[CUSTOMER]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="265" y="0" width="55" height="34" forecolor="#FFFFFF" uuid="a9db4c54-c213-4f90-b48f-862b70c2a00f"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ROOM]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="320" y="0" width="90" height="34" forecolor="#FFFFFF" uuid="0dd2c12c-5d07-4e76-9dae-fd1a68554e56"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8" isBold="true"/>
+					<paragraph rightIndent="7"/>
+				</textElement>
+				<text><![CDATA[AMOUNT]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="410" y="0" width="88" height="34" forecolor="#FFFFFF" uuid="7b86c11d-f2e3-47bf-9fe9-878c80841590"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[DATE]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="498" y="0" width="108" height="34" forecolor="#FFFFFF" uuid="4b2c0161-f7ff-4214-a42f-49d49b14a94f"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[METHOD]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="606" y="0" width="90" height="34" forecolor="#FFFFFF" uuid="a36336a0-397f-4505-8f2c-3259912daac4"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[STATUS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="696" y="0" width="106" height="34" forecolor="#FFFFFF" uuid="ae6139d5-7d0a-44a5-a574-6176da278915"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8" isBold="true"/>
+					<paragraph leftIndent="6"/>
+				</textElement>
+				<text><![CDATA[REFERENCE]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="32" splitType="Prevent">
+			<frame>
+				<reportElement style="TableRow" x="0" y="0" width="802" height="29" uuid="674155f1-7d28-4957-9f21-616d3a1e5ac9"/>
+				<box>
+					<pen lineWidth="0.3" lineColor="#D6CCBB"/>
+				</box>
+				<textField>
+					<reportElement x="0" y="0" width="55" height="29" uuid="6fc31d49-c787-4687-a576-c9e7e68c3a9b"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{payment_id}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="55" y="0" width="65" height="29" uuid="bb57f6be-8a81-4cfd-8c9a-42d063d36630"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{booking_id}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement x="120" y="0" width="145" height="29" uuid="d7d67646-c78b-4d89-b43b-396a7f8dcdb7"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SansSerif" size="8"/>
+						<paragraph leftIndent="7"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{customer_name}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement x="265" y="0" width="55" height="29" uuid="e2d50416-b294-4564-bca8-af005e2951f4"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{room_number}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00">
+					<reportElement x="320" y="0" width="90" height="29" uuid="6981909b-fcf1-44ae-9cc0-ab17e6d23c25"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="8" isBold="true"/>
+						<paragraph rightIndent="7"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{amount}]]></textFieldExpression>
+				</textField>
+				<textField pattern="dd MMM yyyy" isBlankWhenNull="true">
+					<reportElement x="410" y="0" width="88" height="29" uuid="14b786fe-dd49-4cd1-8dc8-ed9b4339dc69"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{payment_date}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement x="498" y="0" width="108" height="29" uuid="70b97429-ea35-48b6-9d8a-428fd6afa64c"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{payment_method} == null
+                            ? ""
+                            : $F{payment_method}.replace("_", " ")]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement style="PaymentStatus" x="610" y="5" width="82" height="19" uuid="9390d432-ec40-4ff5-957f-f10b2c073699"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="8" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{payment_status}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement x="696" y="0" width="106" height="29" uuid="d4c5dcd4-2866-41f5-9c3b-ea3e2cf97ad3"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SansSerif" size="8"/>
+						<paragraph leftIndent="6"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{reference_number}]]></textFieldExpression>
+				</textField>
+			</frame>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="30">
+			<line>
+				<reportElement x="0" y="2" width="802" height="1" uuid="44deed9b-d06c-4b9a-9a5d-6bf0ac92bd8c"/>
+				<graphicElement>
+					<pen lineWidth="0.7" lineColor="#9BB4C0"/>
+				</graphicElement>
+			</line>
+			<staticText>
+				<reportElement x="0" y="9" width="350" height="17" forecolor="#666666" uuid="028fd79e-9259-45f7-bf29-8eebe1263785"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<text><![CDATA[BookingPro — Confidential Revenue Report]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="650" y="9" width="152" height="17" forecolor="#666666" uuid="c2020bee-62c5-47df-931d-2cf82c689a93"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Page " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	<summary>
+		<band height="122" splitType="Stretch">
+			<staticText>
+				<reportElement x="0" y="8" width="300" height="27" forecolor="#31393D" uuid="f9bef382-02dd-4cc2-b2b8-2c9a9be5d60f"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="17" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Revenue Summary]]></text>
+			</staticText>
+			<rectangle radius="10">
+				<reportElement mode="Opaque" x="0" y="43" width="188" height="66" backcolor="#9BB4C0" uuid="b21b06f8-0384-402e-a64d-242b1c40cef6"/>
+				<graphicElement>
+					<pen lineWidth="0.0"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement x="14" y="51" width="160" height="17" forecolor="#FFFFFF" uuid="76dd580c-2acb-494a-8426-03a4e73c18d5"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[TOTAL TRANSACTIONS]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="14" y="72" width="160" height="28" forecolor="#FFFFFF" uuid="362563cc-0271-4e25-bca3-87dfe3f77331"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="20" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{REPORT_COUNT}]]></textFieldExpression>
+			</textField>
+			<rectangle radius="10">
+				<reportElement mode="Opaque" x="202" y="43" width="188" height="66" backcolor="#E1D0B3" uuid="7d0f6138-35c3-49a1-87a7-a686c8349a8b"/>
+				<graphicElement>
+					<pen lineWidth="0.0"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement x="216" y="51" width="160" height="17" forecolor="#703B3B" uuid="ac874d8d-840c-4ba0-8c66-2541f18abf1f"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[PAID REVENUE (LKR)]]></text>
+			</staticText>
+			<textField pattern="#,##0.00">
+				<reportElement x="216" y="72" width="160" height="28" forecolor="#31393D" uuid="c9f1c19e-0c3d-499e-82de-e48ce8eb0c3c"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="17" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{TotalPaidRevenue}]]></textFieldExpression>
+			</textField>
+			<rectangle radius="10">
+				<reportElement mode="Opaque" x="404" y="43" width="188" height="66" backcolor="#A18D6D" uuid="87427f13-584b-410b-bd8e-e12d3856e3a1"/>
+				<graphicElement>
+					<pen lineWidth="0.0"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement x="418" y="51" width="160" height="17" forecolor="#FFFFFF" uuid="f512ea4d-15d7-4f85-84b2-3dcc789adc33"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[PENDING AMOUNT (LKR)]]></text>
+			</staticText>
+			<textField pattern="#,##0.00">
+				<reportElement x="418" y="72" width="160" height="28" forecolor="#FFFFFF" uuid="8fa04a91-32f8-4c58-a056-93908d5c0721"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="17" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{TotalPendingAmount}]]></textFieldExpression>
+			</textField>
+			<rectangle radius="10">
+				<reportElement mode="Opaque" x="606" y="43" width="196" height="66" backcolor="#703B3B" uuid="067e00a9-79be-44a6-a314-dd3b702a5029"/>
+				<graphicElement>
+					<pen lineWidth="0.0"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement x="620" y="51" width="168" height="17" forecolor="#FFFFFF" uuid="26e14b8b-bf0b-4475-9db2-895306547f25"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[REFUNDED AMOUNT (LKR)]]></text>
+			</staticText>
+			<textField pattern="#,##0.00">
+				<reportElement x="620" y="72" width="168" height="28" forecolor="#FFFFFF" uuid="af0db64a-3650-49a4-8a5d-df2c20161001"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="17" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{TotalRefundedAmount}]]></textFieldExpression>
+			</textField>
+		</band>
+	</summary>
+</jasperReport>
